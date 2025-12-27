@@ -1,0 +1,72 @@
+class UnionFind {
+
+    int[] parent;
+    int[] rank;
+
+    public UnionFind(int size) {
+        parent = new int[size];
+        for (int i = 0; i < size; i++) parent[i] = i;
+        rank = new int[size];
+    }
+
+    public int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+
+    public void union_set(int x, int y) {
+        int xset = find(x), yset = find(y);
+        if (xset == yset) {
+            return;
+        } else if (rank[xset] < rank[yset]) {
+            parent[xset] = yset;
+        } else if (rank[xset] > rank[yset]) {
+            parent[yset] = xset;
+        } else {
+            parent[yset] = xset;
+            rank[xset]++;
+        }
+    }
+}
+
+class Solution {
+
+    public int findCircleNum(int[][] isConnected) {
+        int n = isConnected.length;
+        UnionFind dsu = new UnionFind(n);
+        int numberOfComponents = n;
+
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (isConnected[i][j] == 1 && dsu.find(i) != dsu.find(j)) {
+                    numberOfComponents--;
+                    dsu.union_set(i, j);
+                }
+            }
+        }
+
+        return numberOfComponents;
+    }
+}
+
+
+/*
+Time Complexity: O(n^2)
+
+- We iterate over all values in the isConnected matrix, which takes O(n^2) time.
+- Union-Find operations (find and union) use path compression and union by rank.
+  The amortized time complexity for T operations is O(α(T)), where α is the
+  inverse Ackermann function. Since α(T) grows extremely slowly (≤ 4 for all
+  practical values of T), it is treated as O(1).
+- Initializing the Union-Find data structure takes O(n) time to set up the
+  parent and rank arrays.
+- In the worst case, there can be up to O(n^2) edges in a fully connected graph.
+  Each edge requires a find operation (O(1)), and union is performed only when
+  two nodes belong to different components.
+- Therefore, the overall time complexity is O(n^2).
+
+Space Complexity: O(n)
+
+- We use two arrays, parent and rank, each of size n.
+- Hence, the total space complexity is O(n).
+*/
